@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leon Vasari — Film Archive</title>
+<meta name="description" content="Leon Vasari Film Archive (1958–1989) — Interactive curved 3D VHS shelf, ink-blot monograph dossiers, 12-film catalogue, restoration journal, and 35mm Screening Room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:ital,wght@0,400;1,400&family=Noto+Sans+JP:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@800&text=%E6%98%A0%E7%94%BB%E3%81%AE%E8%A8%98%E6%86%B6&display=block" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECE8E0;
+  --sheet:#F3F0EA;
+  --ink:#141414;
+  --muted:#6D6A63;
+  --cobalt:#1F3FB0;
+  --rule:rgba(20,20,20,.9);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --H:min(47vh,33vw);
+  --cy:41%;
+}
+@media (max-width:767px){
+  :root{--H:min(68vw,40svh);--cy:43%}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;
+  overflow:hidden;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Inter Tight","Noto Sans JP",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+  -webkit-user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+input,select,textarea{font:inherit;color:inherit}
+
+@media (pointer:fine){
+  body,body button,body a,body input,body select{cursor:none!important}
+}
+
+.serif{font-family:"Newsreader",Georgia,serif}
+.lbl{
+  font-family:"Inter Tight","Noto Sans JP",system-ui,sans-serif;
+  font-weight:600;
+  font-size:10.5px;
+  line-height:1;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.box{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:21px;
+  padding:0 8px;
+  border:1px solid var(--rule);
+  gap:6px;
+}
+
+/* Measurement probe for --H */
+#probe{position:fixed;left:-9999px;top:-9999px;width:1px;height:var(--H);pointer-events:none}
+
+/* ===== PAPER GRAIN (z 40) ===== */
+#grain{
+  position:fixed;inset:0;z-index:40;pointer-events:none;
+  mix-blend-mode:multiply;opacity:.6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:220px 220px;
+}
+
+/* ===== TOP BAR (z 30) ===== */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:76px;
+  padding:0 36px;display:flex;align-items:center;justify-content:space-between;
+  color:var(--cobalt);z-index:30;
+}
+.tb-l{display:flex;align-items:center;gap:16px;white-space:nowrap}
+.tb-line{width:40px;height:1px;background:var(--cobalt);display:inline-block}
+.tb-r{display:flex;align-items:center;gap:34px;white-space:nowrap}
+.nav-it{position:relative;padding:6px 0}
+.nav-it::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--cobalt);transform:scaleX(0);transform-origin:left center;
+  transition:transform .35s var(--ease);
+}
+.nav-it:hover::after,.nav-it.on::after{transform:scaleX(1)}
+#burger{
+  width:26px;height:12px;display:flex;flex-direction:column;
+  justify-content:space-between;padding:0;
+}
+#burger span{display:block;width:100%;height:1.5px;background:var(--cobalt);transition:transform .3s var(--ease)}
+#burger:hover span:first-child{transform:translateX(3px)}
+#burger:hover span:last-child{transform:translateX(-3px)}
+
+/* ===== HALFTONE KANJI (z 1) ===== */
+.kanji{
+  position:fixed;z-index:1;pointer-events:none;
+  writing-mode:vertical-rl;
+  font-family:"Noto Sans JP",sans-serif;font-weight:800;
+  font-size:min(19vh,12.5vw);line-height:1.02;letter-spacing:.02em;
+  color:transparent;
+  -webkit-background-clip:text;background-clip:text;
+  background-image:
+    radial-gradient(circle at 50% 50%,rgba(64,82,138,.55) 0 36%,transparent 40%),
+    linear-gradient(rgba(110,122,160,.26),rgba(110,122,160,.26));
+  background-size:3px 3px,100% 100%;
+}
+#kLeft{left:2.4vw;top:13vh}
+#kRight{right:2.4vw;top:9vh}
+
+/* ===== FLOOR SHADOW (z 2) ===== */
+#floor{
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(var(--cy) + var(--H) * .47);
+  width:min(96vw,calc(var(--H) * 3.6));
+  height:calc(var(--H) * .26);
+  background:radial-gradient(50% 50% at 50% 40%,rgba(40,32,20,.30),rgba(40,32,20,.10) 55%,transparent 72%);
+  pointer-events:none;z-index:2;
+}
+
+/* ===== 3D CURVED VHS SHELF (z 10) ===== */
+#shelf{
+  position:fixed;left:0;right:0;
+  top:calc(var(--cy) - var(--H) / 2 - 50px);
+  height:calc(var(--H) + 100px);
+  perspective:1400px;perspective-origin:50% 50%;
+  z-index:10;touch-action:pan-y;
+}
+.stage{
+  position:absolute;left:50%;top:50%;
+  width:0;height:0;transform-style:preserve-3d;
+}
+.tape{
+  position:absolute;width:0;height:0;
+  transform-style:preserve-3d;will-change:transform;
+}
+.face{
+  position:absolute;height:var(--H);top:calc(var(--H) / -2);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:2px;overflow:hidden;
+  background-color:#d8d2c7;
+}
+.face::after{
+  content:"";position:absolute;inset:0;
+  background:#0a0908;opacity:var(--shade,0);
+  pointer-events:none;
+}
+.face.sp{transform:translateZ(var(--hd,105px))}
+.face.cv{transform:rotateY(90deg) translateZ(var(--hws,34px));box-shadow:0 34px 60px -30px rgba(20,16,10,.6)}
+
+/* ===== PLAY RING (z 15) ===== */
+#playRing{
+  position:fixed;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--cobalt);
+  background:rgba(236,232,224,.85);
+  display:grid;place-items:center;
+  z-index:15;transform:scale(0);transform-origin:center center;
+  will-change:transform;
+}
+#playRing svg{width:12px;height:12px;margin-left:2px}
+#playRing:hover{background:var(--cobalt);color:var(--paper)}
+
+/* ===== CAPTION & ARROWS (z 20) ===== */
+#caption{
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(var(--cy) + var(--H) / 2 + 4.2vh);
+  display:grid;justify-items:center;gap:10px;
+  z-index:20;pointer-events:none;
+}
+.cmask{
+  position:relative;overflow:hidden;
+  width:min(80vw,640px);text-align:center;
+}
+.cmask .slot{display:block;will-change:transform}
+.cmask .slot.abs{position:absolute;left:0;right:0;top:0}
+#capTitle{
+  font-weight:600;font-size:clamp(28px,3.4vw,46px);
+  line-height:1.08;letter-spacing:-.015em;color:var(--cobalt);
+  min-height:1.1em;
+}
+#capSub{
+  font-size:9.5px;letter-spacing:.24em;color:var(--cobalt);
+  min-height:1.2em;
+}
+#capRule{width:18px;height:1px;background:var(--cobalt)}
+#capYear{
+  font-weight:500;font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink);
+  min-height:1.2em;
+}
+
+.shelf-arr{
+  position:fixed;top:calc(var(--cy) + var(--H) / 2 + 4.2vh + 4px);
+  width:44px;height:44px;display:grid;place-items:center;
+  color:var(--cobalt);z-index:22;
+  transition:transform .28s var(--ease);
+}
+#prevArr{left:calc(50% - min(19vw,250px) - 22px)}
+#nextArr{left:calc(50% + min(19vw,250px) - 22px)}
+#prevArr:hover{transform:translateX(-5px)}
+#nextArr:hover{transform:translateX(5px)}
+.shelf-arr svg{width:24px;height:12px}
+
+/* ===== TIMELINE RULER (z 20) ===== */
+#timeline{
+  position:fixed;left:36px;right:36px;bottom:64px;height:40px;
+  z-index:20;
+}
+#tlLine{
+  position:absolute;left:0;right:0;top:12px;height:1px;
+  background:var(--cobalt);opacity:.75;
+}
+.tick{
+  position:absolute;top:12px;width:1px;background:var(--cobalt);
+  transform:translateX(-50%);
+}
+.tick.maj{height:13px;opacity:.75}
+.tick.min{height:7px;opacity:.4}
+.yr-lbl{
+  position:absolute;top:29px;font-weight:500;font-size:9.5px;
+  line-height:1;color:var(--cobalt);letter-spacing:.04em;
+  transform:translateX(-50%);white-space:nowrap;
+}
+.yr-lbl.first{transform:none}
+.yr-lbl.last{transform:translateX(-100%)}
+#tlDot{
+  position:absolute;top:8px;width:9px;height:9px;border-radius:50%;
+  background:var(--cobalt);transform:translateX(-50%);
+  pointer-events:none;
+}
+#tlHit{position:absolute;inset:-4px 0;z-index:2}
+
+/* ===== FOOTER (z 20) ===== */
+#foot{
+  position:fixed;left:36px;right:36px;bottom:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  color:var(--cobalt);z-index:20;
+}
+.foot-links{display:flex;gap:14px}
+
+/* ===== CUSTOM CURSOR (z 100) ===== */
+#cur{
+  position:fixed;left:0;top:0;width:58px;height:58px;
+  margin:-29px 0 0 -29px;z-index:100;pointer-events:none;
+  display:grid;place-items:center;
+}
+#curRing{
+  position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid var(--ink);
+  transition:transform .5s var(--ease),background .4s var(--ease),border-color .4s var(--ease);
+}
+#curDot{
+  width:6px;height:6px;border-radius:50%;background:var(--ink);
+  transition:transform .4s var(--ease),background .4s var(--ease);
+}
+#curLbl{
+  position:absolute;text-align:center;color:#fff;
+  font-weight:600;font-size:10px;line-height:1.18;letter-spacing:.12em;
+  transform:scale(.4);clip-path:inset(50% 0 50% 0);
+  transition:transform .45s var(--ease),clip-path .45s var(--ease);
+}
+#cur.open #curRing{transform:scale(1.75);background:var(--cobalt);border-color:var(--cobalt)}
+#cur.open #curDot{transform:scale(0)}
+#cur.open #curLbl{transform:scale(1);clip-path:inset(0 0 0 0)}
+#cur.spine #curRing{transform:scale(.72)}
+#cur.btn #curRing{transform:scale(.55)}
+#cur.btn #curDot{transform:scale(0)}
+@media (pointer:coarse){#cur{display:none!important}}
+
+/* ===== DETAIL SHEET (z 60) ===== */
+#detail{
+  position:fixed;inset:0;z-index:60;background:var(--sheet);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:4vw;padding:110px 6vw 56px 7vw;
+  visibility:hidden;pointer-events:none;overflow:hidden;
+}
+#detail.open{visibility:visible;pointer-events:auto}
+#detClose{position:fixed;left:36px;top:28px;z-index:62;color:var(--ink);background:var(--sheet)}
+#detClose:hover{background:var(--ink);color:var(--paper)}
+#detBrand{
+  position:fixed;right:36px;top:33px;z-index:62;
+  display:flex;align-items:center;gap:14px;color:var(--cobalt);
+}
+.det-l{
+  display:flex;flex-direction:column;justify-content:center;
+  gap:18px;max-width:520px;
+}
+.dmask{overflow:hidden}
+.dmask .di{display:block;transform:translateY(110%)}
+#detSub{color:var(--cobalt)}
+#detTitle{
+  font-weight:600;font-size:clamp(44px,5.2vw,80px);
+  line-height:1.02;letter-spacing:-.03em;color:var(--cobalt);
+}
+#detMeta{color:var(--muted);letter-spacing:.12em}
+#detSyn{font-size:17px;line-height:1.5;max-width:42ch;color:var(--ink)}
+#detCred{font-size:14px;font-style:italic;color:var(--muted)}
+.det-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#detWatch{
+  height:44px;padding:0 24px;border:1px solid var(--cobalt);
+  color:var(--cobalt);display:inline-flex;align-items:center;gap:10px;
+  transition:background .25s,color .25s;
+}
+#detWatch:hover{background:var(--cobalt);color:var(--paper)}
+#detSave{height:44px;padding:0 18px}
+#detSave.saved{background:var(--ink);color:var(--paper)}
+.det-nav{display:flex;gap:10px;margin-top:4px}
+.det-r{display:flex;align-items:center;justify-content:center;min-height:0}
+#detPoster{height:min(100%,78vh);width:auto;max-width:100%}
+
+/* ===== FULL WEBSITE SHEETS (FILMS / ABOUT / JOURNAL / MENU) ===== */
+.paper-sheet{
+  position:fixed;inset:0;z-index:55;background:var(--sheet);
+  visibility:hidden;pointer-events:none;overflow-y:auto;overflow-x:hidden;
+  user-select:text;-webkit-user-select:text;
+}
+.paper-sheet.open{visibility:visible;pointer-events:auto}
+.ps-head{
+  position:sticky;top:0;z-index:10;height:72px;padding:0 36px;
+  background:rgba(243,240,234,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(20,20,20,.14);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.ps-body{max-width:1260px;margin:0 auto;padding:48px 36px 88px}
+.ps-title{
+  font-weight:600;font-size:clamp(38px,5vw,72px);
+  line-height:1.02;letter-spacing:-.025em;color:var(--cobalt);margin-bottom:10px;
+}
+.ps-lead{font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.5;color:var(--muted);max-width:58ch;margin-bottom:32px}
+
+/* FILMS Catalogue */
+.cat-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;align-items:center}
+.f-pill{
+  height:30px;padding:0 14px;border:1px solid rgba(20,20,20,.28);
+  font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);transition:all .2s;
+}
+.f-pill.on,.f-pill:hover{background:var(--cobalt);border-color:var(--cobalt);color:var(--paper)}
+.f-inp{
+  height:30px;padding:0 12px;border:1px solid rgba(20,20,20,.32);
+  background:transparent;font-size:12px;min-width:200px;outline:none;color:var(--ink);
+}
+.f-inp:focus{border-color:var(--cobalt)}
+.films-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:28px 22px;
+}
+.fc{
+  display:flex;flex-direction:column;border-bottom:1px solid rgba(20,20,20,.14);padding-bottom:16px;
+}
+.fc-pic{
+  position:relative;width:100%;max-width:210px;aspect-ratio:474/900;
+  background-color:#dad5cb;background-repeat:no-repeat;
+  margin:0 auto 12px;box-shadow:0 18px 34px -22px rgba(20,16,10,.55);
+  transition:transform .45s var(--ease);
+}
+.fc:hover .fc-pic{transform:translateY(-5px)}
+.fc-save{
+  position:absolute;top:10px;right:10px;
+  height:24px;padding:0 9px;background:rgba(243,240,234,.92);
+  border:1px solid var(--rule);font-size:9px;font-weight:600;letter-spacing:.12em;
+}
+.fc-save.on{background:var(--cobalt);color:var(--paper);border-color:var(--cobalt)}
+.fc-sub{font-size:9.5px;letter-spacing:.18em;color:var(--cobalt);font-weight:600;text-transform:uppercase}
+.fc-title{font-weight:600;font-size:22px;letter-spacing:-.015em;color:var(--ink);margin:4px 0}
+.fc-meta{font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.fc-acts{display:flex;gap:6px;margin-top:auto}
+.fc-acts button{
+  flex:1;height:30px;border:1px solid rgba(20,20,20,.28);
+  font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  transition:all .2s;
+}
+.fc-acts button.pri{background:var(--cobalt);color:var(--paper);border-color:var(--cobalt)}
+.fc-acts button:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.fc-acts button.pri:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+/* ABOUT Monograph */
+.ab-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:48px;margin-bottom:48px}
+.ab-p{font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.62;color:var(--ink);margin-bottom:18px}
+.ab-box{border:1px solid rgba(20,20,20,.2);padding:24px;background:var(--paper)}
+.ab-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:20px 0 42px}
+.ab-tbl th,.ab-tbl td{padding:11px 10px;border-bottom:1px solid rgba(20,20,20,.14);text-align:left}
+.ab-tbl th{font-size:10px;letter-spacing:.14em;color:var(--cobalt);text-transform:uppercase}
+.ab-tbl tr:hover td{background:rgba(31,63,176,.04)}
+.form-row{display:grid;gap:12px;margin-top:16px}
+.form-row label{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--muted);margin-bottom:4px;text-transform:uppercase}
+.form-row input,.form-row select{
+  width:100%;height:38px;padding:0 12px;border:1px solid rgba(20,20,20,.32);background:var(--sheet);
+  font-size:13px;outline:none;color:var(--ink);
+}
+.cobalt-btn{
+  height:42px;padding:0 24px;background:var(--cobalt);color:var(--paper);
+  font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+}
+.cobalt-btn:hover{background:var(--ink)}
+
+/* JOURNAL */
+.jr-layout{display:grid;grid-template-columns:320px 1fr;gap:42px;align-items:start}
+.jr-list{display:grid;gap:10px}
+.jr-item{
+  text-align:left;padding:16px;border:1px solid rgba(20,20,20,.18);
+  background:var(--paper);transition:all .2s;
+}
+.jr-item.on,.jr-item:hover{border-color:var(--cobalt);background:#fff}
+.jr-item small{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--cobalt);font-weight:600;margin-bottom:4px}
+.jr-item b{font-family:"Newsreader",Georgia,serif;font-size:20px;line-height:1.2;font-weight:400}
+.jr-article h2{font-weight:600;font-size:clamp(30px,3.6vw,48px);line-height:1.08;letter-spacing:-.02em;color:var(--cobalt);margin:8px 0 12px}
+.jr-article p{font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.65;max-width:62ch;margin-bottom:18px;color:var(--ink)}
+
+/* MENU INDEX */
+#sheetMenu{background:var(--cobalt);color:var(--paper);z-index:65}
+#sheetMenu .ps-head{background:var(--cobalt);border-bottom-color:rgba(236,232,224,.22);color:var(--paper)}
+#sheetMenu .box{border-color:var(--paper);color:var(--paper)}
+.menu-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:56px}
+.menu-nav button{
+  display:block;font-weight:600;font-size:clamp(36px,4.8vw,64px);
+  line-height:1.08;letter-spacing:-.025em;text-align:left;
+  margin-bottom:8px;transition:transform .28s var(--ease);
+}
+.menu-nav button:hover{transform:translateX(12px)}
+.menu-films{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.menu-films button{
+  text-align:left;padding:8px 0;border-bottom:1px solid rgba(236,232,224,.2);
+  display:flex;justify-content:space-between;font-size:13px;
+}
+.menu-films button:hover{border-color:var(--paper)}
+
+/* ===== SCREENING ROOM PLAYER (z 75) ===== */
+#screenRoom{
+  position:fixed;inset:0;z-index:75;background:#09090b;color:#f3f0ea;
+  display:flex;flex-direction:column;visibility:hidden;pointer-events:none;
+}
+#screenRoom.open{visibility:visible;pointer-events:auto}
+.sr-top{
+  height:62px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.sr-mid{
+  flex:1;position:relative;display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow:hidden;
+}
+#projWrap{
+  position:relative;width:min(92vw,1080px);aspect-ratio:16 / 9;
+  background:#000;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.8);
+  transition:aspect-ratio .45s var(--ease);
+}
+#projCv{width:100%;height:100%;display:block}
+#projSub{
+  position:absolute;left:5%;right:5%;bottom:9%;text-align:center;
+  font-family:"Newsreader",Georgia,serif;font-size:clamp(15px,2.2vw,26px);
+  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.95);pointer-events:none;
+}
+.sr-ctrl{
+  padding:14px 28px 20px;border-top:1px solid rgba(255,255,255,.12);
+  background:#0d0d10;display:grid;gap:12px;
+}
+.sr-scrub{
+  position:relative;height:6px;background:rgba(255,255,255,.18);cursor:pointer;
+}
+#srBar{position:absolute;left:0;top:0;bottom:0;background:#4c72ff;width:0%}
+.sr-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.sr-btn{
+  height:28px;padding:0 12px;border:1px solid rgba(255,255,255,.35);
+  font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+}
+.sr-btn.on,.sr-btn:hover{background:#fff;color:#09090b;border-color:#fff}
+
+/* Toast */
+#lvToast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+  background:var(--cobalt);color:var(--paper);padding:10px 20px;
+  font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  z-index:95;pointer-events:none;clip-path:inset(0 50% 0 50%);
+  transition:transform .3s var(--ease),clip-path .35s var(--ease);
+}
+#lvToast.show{transform:translate(-50%,0);clip-path:inset(0 0 0 0)}
+
+/* ===== PHONE (<=767px) ===== */
+@media (max-width:767px){
+  #topbar{height:60px;padding:0 16px}
+  .tb-line{width:22px}
+  .nav-it{display:none}
+  .kanji{font-size:22vw;opacity:.8}
+  #capTitle{font-size:27px}
+  .shelf-arr{top:auto;bottom:118px}
+  #prevArr{left:12px}
+  #nextArr{left:auto;right:12px}
+  #timeline{left:16px;right:16px;bottom:54px}
+  .yr-lbl.odd{display:none}
+  #foot{left:16px;right:16px;bottom:20px}
+  #detail{
+    grid-template-columns:1fr;overflow-y:auto;
+    padding:74px 20px 44px;gap:24px;
+  }
+  .det-r{order:-1}
+  #detPoster{height:46svh}
+  #detTitle{font-size:42px}
+  #detClose{left:16px;top:18px}
+  #detBrand{display:none}
+  .ps-head{padding:0 16px}
+  .ps-body{padding:28px 16px 64px}
+  .ab-grid,.jr-layout,.menu-grid,.menu-films{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="probe" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+
+<!-- ===== TOP BAR ===== -->
+<header id="topbar">
+  <div class="tb-l">
+    <a class="lbl" id="brandHome" href="#archive">LEON VASARI</a>
+    <span class="tb-line" aria-hidden="true"></span>
+    <span class="lbl">FILM ARCHIVE</span>
+  </div>
+  <nav class="tb-r" aria-label="Archive Navigation">
+    <button type="button" class="lbl nav-it" data-sheet="films">FILMS</button>
+    <button type="button" class="lbl nav-it" data-sheet="about">ABOUT</button>
+    <button type="button" class="lbl nav-it" data-sheet="journal">JOURNAL</button>
+    <button type="button" id="burger" aria-label="Open archive menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- ===== HALFTONE KANJI ===== -->
+<div class="kanji" id="kLeft" aria-hidden="true">映画</div>
+<div class="kanji" id="kRight" aria-hidden="true">の記憶</div>
+
+<!-- ===== FLOOR SHADOW ===== -->
+<div id="floor" aria-hidden="true"></div>
+
+<!-- ===== 3D CURVED VHS SHELF ===== -->
+<main id="shelf" aria-label="Curved 3D VHS film shelf">
+  <div class="stage" id="stage"></div>
+</main>
+
+<!-- ===== PLAY RING ===== -->
+<button type="button" id="playRing" aria-label="Watch active film">
+  <svg viewBox="0 0 12 12" fill="currentColor" style="color:var(--cobalt)"><path d="M2 1l9 5-9 5z"/></svg>
+</button>
+
+<!-- ===== CAPTION & ARROWS ===== -->
+<section id="caption" aria-live="polite">
+  <div class="cmask" id="capTitle"></div>
+  <div class="cmask lbl" id="capSub"></div>
+  <div id="capRule"></div>
+  <div class="cmask" id="capYear"></div>
+</section>
+
+<button type="button" class="shelf-arr" id="prevArr" aria-label="Previous film">
+  <svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 1L1 6l5 5M1 6h23"/></svg>
+</button>
+<button type="button" class="shelf-arr" id="nextArr" aria-label="Next film">
+  <svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M18 1l5 5-5 5M23 6H0"/></svg>
+</button>
+
+<!-- ===== TIMELINE RULER (1955–1990) ===== -->
+<div id="timeline" aria-label="Filmography timeline 1955 to 1990">
+  <div id="tlLine"></div>
+  <div id="tlDot"></div>
+  <div id="tlHit" role="slider" aria-label="Jump to year" aria-valuemin="1955" aria-valuemax="1990" aria-valuenow="1971" tabindex="0"></div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer id="foot">
+  <span class="lbl">© LEON VASARI. ALL RIGHTS RESERVED.</span>
+  <div class="foot-links lbl">
+    <button type="button" id="shareFb">FB</button>
+    <span>/</span>
+    <button type="button" id="shareTw">TW</button>
+  </div>
+</footer>
+
+<!-- ===== DETAIL SHEET (7-circle SVG ink-blot poster reveal) ===== -->
+<section id="detail" role="dialog" aria-modal="true" aria-label="Film detail dossier">
+  <button type="button" class="lbl box" id="detClose">CLOSE / 閉じる</button>
+  <div id="detBrand">
+    <span class="lbl">LEON VASARI</span>
+    <span class="tb-line" style="width:28px"></span>
+    <span class="lbl">FILM ARCHIVE</span>
+  </div>
+
+  <div class="det-l">
+    <div class="dmask"><span class="di lbl" id="detSub"></span></div>
+    <div class="dmask"><h2 class="di" id="detTitle"></h2></div>
+    <div class="dmask"><div class="di lbl" id="detMeta"></div></div>
+    <div class="dmask"><p class="di serif" id="detSyn"></p></div>
+    <div class="dmask"><div class="di serif" id="detCred">Written and directed by Leon Vasari. 監督作品</div></div>
+    <div class="dmask">
+      <div class="di det-acts">
+        <button type="button" class="lbl" id="detWatch">WATCH THE FILM / 映画を見る</button>
+        <button type="button" class="lbl box" id="detSave">+ WATCHLIST</button>
+      </div>
+    </div>
+    <div class="dmask">
+      <div class="di det-nav">
+        <button type="button" class="lbl box" id="detPrev">← PREV FILM</button>
+        <button type="button" class="lbl box" id="detNext">NEXT FILM →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="det-r">
+    <svg id="detPoster" viewBox="0 0 474 900" aria-label="Film VHS cover poster">
+      <defs>
+        <filter id="inkF" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <mask id="inkM" maskUnits="userSpaceOnUse" x="0" y="0" width="474" height="900">
+          <rect width="474" height="900" fill="#000"/>
+          <g filter="url(#inkF)">
+            <circle cx="150" cy="330" r="0" fill="#fff" data-d="0"/>
+            <circle cx="340" cy="600" r="0" fill="#fff" data-d="120"/>
+            <circle cx="250" cy="120" r="0" fill="#fff" data-d="220"/>
+            <circle cx="90"  cy="760" r="0" fill="#fff" data-d="300"/>
+            <circle cx="400" cy="250" r="0" fill="#fff" data-d="360"/>
+            <circle cx="260" cy="860" r="0" fill="#fff" data-d="420"/>
+            <circle cx="230" cy="470" r="0" fill="#fff" data-d="180"/>
+          </g>
+        </mask>
+      </defs>
+      <rect width="474" height="900" fill="var(--paper)"/>
+      <image id="detImg" preserveAspectRatio="none" mask="url(#inkM)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== FILMS CATALOGUE SHEET ===== -->
+<section class="paper-sheet" id="sheetFilms" role="dialog" aria-modal="true" aria-label="Complete film catalogue">
+  <div class="ps-head">
+    <button type="button" class="lbl box" data-close-sheet>CLOSE / 閉じる</button>
+    <span class="lbl" style="color:var(--cobalt)">COMPLETE CATALOGUE · 1958–1989</span>
+  </div>
+  <div class="ps-body">
+    <h1 class="ps-title">Filmography (12)</h1>
+    <p class="ps-lead">Every surviving theatrical feature directed by Leon Vasari, scanned directly from original first-press Japanese &amp; European VHS editions.</p>
+    <div class="cat-tools" id="catTools"></div>
+    <div class="films-grid" id="filmsGrid"></div>
+  </div>
+</section>
+
+<!-- ===== ABOUT MONOGRAPH SHEET ===== -->
+<section class="paper-sheet" id="sheetAbout" role="dialog" aria-modal="true" aria-label="About Leon Vasari">
+  <div class="ps-head">
+    <button type="button" class="lbl box" data-close-sheet>CLOSE / 閉じる</button>
+    <span class="lbl" style="color:var(--cobalt)">BIOGRAPHY &amp; RESTORATION LAB</span>
+  </div>
+  <div class="ps-body">
+    <h1 class="ps-title">Leon Vasari (1931–2004)</h1>
+    <p class="ps-lead">A director of quiet coastlines, burning summers, and nocturnal architecture — shot on 35mm Tri-X &amp; Eastmancolor and preserved on magnetic tape.</p>
+    <div class="ab-grid">
+      <div>
+        <p class="ab-p">Born in Trieste and working between Kyoto and Lisbon from 1958 onward, Leon Vasari completed twelve theatrical features across three decades. Rejecting theatrical spectacle, he filmed weather, distance, and unspoken debt.</p>
+        <p class="ab-p">This digital archive gathers all twelve surviving Japanese VHS editions — complete with screen-printed duotone slipcases restored frame-by-frame by the Vasari Estate Archive.</p>
+      </div>
+      <div class="ab-box">
+        <div class="lbl" style="color:var(--cobalt);margin-bottom:10px">Complete 12-Tape Archival Box Set</div>
+        <p class="serif" style="font-size:15px;line-height:1.5;color:var(--muted)">Request a numbered linen-bound VHS &amp; Blu-ray restoration edition from the estate vault (demo inquiry).</p>
+        <form class="form-row" id="boxForm">
+          <div><label>Name</label><input required placeholder="Ahmed Ali Ghori"></div>
+          <div><label>Email</label><input type="email" required placeholder="archivist@domain.com"></div>
+          <div><label>Format</label><select><option>VHS Slipcase Edition (12 Tapes)</option><option>4K Restoration Blu-ray Box</option><option>Dual Archive Set</option></select></div>
+          <button type="submit" class="cobalt-btn">Request Vault Allocation</button>
+        </form>
+        <div id="boxConfirm" style="margin-top:12px;font-size:12px;color:var(--cobalt);font-weight:600"></div>
+      </div>
+    </div>
+    <h3 class="lbl" style="color:var(--cobalt);margin-bottom:8px">Chronological Archive Index</h3>
+    <table class="ab-tbl" id="aboutTable"></table>
+  </div>
+</section>
+
+<!-- ===== JOURNAL ESSAYS SHEET ===== -->
+<section class="paper-sheet" id="sheetJournal" role="dialog" aria-modal="true" aria-label="Archive journal">
+  <div class="ps-head">
+    <button type="button" class="lbl box" data-close-sheet>CLOSE / 閉じる</button>
+    <span class="lbl" style="color:var(--cobalt)">ARCHIVE JOURNAL · ESSAYS</span>
+  </div>
+  <div class="ps-body">
+    <h1 class="ps-title">Notes on Magnetic Memory</h1>
+    <p class="ps-lead">Four essays on Vasari's framing, cobalt print ink, lighthouse acoustics, and late-night projection rooms.</p>
+    <div class="jr-layout">
+      <div class="jr-list" id="jrList"></div>
+      <article class="jr-article" id="jrArticle"></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MENU INDEX OVERLAY ===== -->
+<section class="paper-sheet" id="sheetMenu" role="dialog" aria-modal="true" aria-label="Archive menu">
+  <div class="ps-head">
+    <span class="lbl">LEON VASARI — INDEX / 目次</span>
+    <button type="button" class="lbl box" data-close-sheet>CLOSE / 閉じる</button>
+  </div>
+  <div class="ps-body">
+    <div class="menu-grid">
+      <div class="menu-nav">
+        <button type="button" data-mnav="archive">Archive Shelf</button>
+        <button type="button" data-mnav="films">All 12 Films</button>
+        <button type="button" data-mnav="about">About Vasari</button>
+        <button type="button" data-mnav="journal">Journal</button>
+        <button type="button" data-mnav="watchlist">Watchlist <span id="menuWlCnt">(0)</span></button>
+      </div>
+      <div>
+        <div class="lbl" style="opacity:.75;margin-bottom:16px">QUICK JUMP · 1958–1989</div>
+        <div class="menu-films" id="menuFilms"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREENING ROOM PLAYER ===== -->
+<section id="screenRoom" role="dialog" aria-modal="true" aria-label="Film Screening Room">
+  <div class="sr-top">
+    <div>
+      <div class="lbl" id="srSub" style="color:#8aa4ff"></div>
+      <div id="srTitle" style="font-size:20px;font-weight:600;margin-top:3px"></div>
+    </div>
+    <button type="button" class="sr-btn" id="srClose">EXIT SCREENING [ESC]</button>
+  </div>
+  <div class="sr-mid">
+    <div id="projWrap">
+      <canvas id="projCv" width="960" height="540"></canvas>
+      <div id="projSub"></div>
+    </div>
+  </div>
+  <div class="sr-ctrl">
+    <div class="sr-scrub" id="srScrub"><div id="srBar"></div></div>
+    <div class="sr-row">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="sr-btn on" id="srPlayBtn">PAUSE</button>
+        <span id="srTime" class="lbl" style="color:#b8b4ab">00:00 / 00:48</span>
+        <button type="button" class="sr-btn" data-ch="0">I. Opening</button>
+        <button type="button" class="sr-btn" data-ch="12">II. Reel 02</button>
+        <button type="button" class="sr-btn" data-ch="24">III. Interlude</button>
+        <button type="button" class="sr-btn" data-ch="36">IV. Finale</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="sr-btn on" id="srSubBtn">SUB: EN</button>
+        <button type="button" class="sr-btn" id="srAspBtn">1.85:1</button>
+        <button type="button" class="sr-btn" id="srSndBtn">AUDIO: OFF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CUSTOM CURSOR ===== -->
+<div id="cur" aria-hidden="true">
+  <div id="curRing"></div>
+  <div id="curDot"></div>
+  <div id="curLbl">OPEN<br>開く</div>
+</div>
+
+<div id="lvToast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== SHEETS & 24 EXACT CROP BOXES ===== */
+  const SHEET = {
+    covers: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010644_837e04ca-2418-45c1-b8e0-0233265c4cd5.png&w=1744&q=85', 1744, 2336],
+    spines: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010738_a3e47ead-18f2-4974-9468-06d16a25edc5.png&w=2688&q=85', 2688, 1152],
+    fix:    ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_010831_3ebb874b-93dc-433e-87ed-6299aba720f0.png&w=1520&q=85', 1520, 2688],
+    fix2:   ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261029_092020_f96bc094-db7b-46de-9298-074a24e0a3b8.png&w=1520&q=85', 1520, 2688]
+  };
+
+  const CROP = {
+    'spine-valley':   ['spines', 266, 31, 189, 1089], 'cover-valley':   ['covers', 497, 72, 344, 659],
+    'spine-bluehour': ['spines', 492, 31, 189, 1089], 'cover-bluehour': ['covers', 914, 72, 342, 659],
+    'spine-river':    ['fix',    197, 54, 324, 2566], 'cover-river':    ['covers', 1332, 72, 344, 659],
+    'spine-summer':   ['spines', 937, 31, 188, 1089], 'cover-summer':   ['covers', 74, 813, 344, 676],
+    'spine-green':    ['spines', 1157, 31, 185, 1090],'cover-green':    ['covers', 497, 815, 344, 674],
+    'spine-noon':     ['spines', 44, 32, 184, 1088],  'cover-noon':     ['covers', 74, 72, 347, 659],
+    'spine-observer': ['fix2',   371, 15, 349, 2655], 'cover-observer': ['covers', 915, 815, 342, 675],
+    'spine-birds':    ['spines', 1573, 31, 183, 1089],'cover-birds':    ['covers', 1331, 815, 345, 675],
+    'spine-storm':    ['fix2',   808, 15, 347, 2656], 'cover-storm':    ['covers', 74, 1571, 345, 681],
+    'spine-tide':     ['spines', 2012, 31, 188, 1089],'cover-tide':     ['covers', 496, 1577, 343, 678],
+    'spine-war':      ['spines', 2236, 31, 189, 1089],'cover-war':      ['covers', 913, 1579, 343, 676],
+    'spine-door':     ['spines', 2462, 31, 188, 1089],'cover-door':     ['covers', 1331, 1579, 344, 677]
+  };
+
+  const FILMS = [
+    { id:'valley',   title:'The Silent Valley', romaji:'SHIZUKANA TANI', kanji:'静かな谷', year:1958, genre:'Drama',    min:104, color:'#26468c', synopsis:'A schoolteacher returns to the mountain village that exiled her father, and finds the valley has kept every one of its secrets.' },
+    { id:'bluehour', title:'The Blue Hour',     romaji:'AO NO TOKI',     kanji:'青の刻',   year:1962, genre:'Romance',  min:97,  color:'#1F3FB0', synopsis:'Over one long evening in a harbour town, a widow and a stranger trade small lies until the light runs out.' },
+    { id:'river',    title:'River of Salt',     romaji:'SHIO NO KAWA',   kanji:'塩の川',   year:1964, genre:'Drama',    min:121, color:'#314f75', synopsis:'Two brothers drag a salt barge downriver to a city that no longer wants anything they carry.' },
+    { id:'summer',   title:'The Last Summer',   romaji:'SAIGO NO NATSU', kanji:'最後の夏', year:1966, genre:'Drama',    min:109, color:'#b83e2b', synopsis:'The summer before the dam floods their village, three friends set fire to everything they cannot take with them.' },
+    { id:'green',    title:'The Green Road',    romaji:'MIDORI NO MICHI',kanji:'緑の道',   year:1969, genre:'Mystery',  min:101, color:'#2b5b47', synopsis:'A surveyor mapping a forest road keeps finding the same footprints, always one day ahead of him.' },
+    { id:'noon',     title:'Noon in Ashes',     romaji:'HAI NO SHOGO',   kanji:'灰の正午', year:1971, genre:'Western',  min:112, color:'#1F3FB0', synopsis:'A rider crosses a white desert to settle an old debt, and learns too late who sent him.' },
+    { id:'observer', title:'The Observer',      romaji:'KANSATSUSHA',    kanji:'観察者',   year:1973, genre:'Thriller', min:96,  color:'#273554', synopsis:'A night watchman begins to suspect that the building he guards has started watching him back.' },
+    { id:'birds',    title:'The Fallen Birds',  romaji:'OCHITA TORI',    kanji:'落ちた鳥', year:1975, genre:'Drama',    min:118, color:'#8a392d', synopsis:'When the birds stop singing over a frontier town, the mayor’s daughter is the only one who goes looking for the reason.' },
+    { id:'storm',    title:'Light in the Storm',romaji:'ARASHI NO HI',   kanji:'嵐の灯',   year:1978, genre:'Drama',    min:127, color:'#223f69', synopsis:'A lighthouse keeper and his son wait out a three-day storm with a shipwrecked sailor who will not give his name.' },
+    { id:'tide',     title:'The Long Tide',     romaji:'NAGAI SHIO',     kanji:'長い潮',   year:1981, genre:'Drama',    min:99,  color:'#1f4a70', synopsis:'A fisherman’s wife counts the tides on the harbour wall while her husband’s boat fails to come home.' },
+    { id:'war',      title:'A Quiet War',       romaji:'SHIZUKANA SENSO',kanji:'静かな戦争',year:1985, genre:'Comedy',   min:103, color:'#486042', synopsis:'Two neighbours fight a silent war over a garden wall for thirty years, and neither will say how it began.' },
+    { id:'door',     title:'Red Door',          romaji:'AKAI TOBIRA',    kanji:'赤い扉',   year:1989, genre:'Thriller', min:114, color:'#a82424', synopsis:'A projectionist follows a reel of unknown film through the corridors of a cinema on its final night.' }
+  ];
+
+  const ESSAYS = [
+    {
+      id:'ink', tag:'ISSUE 04 · PRINT CRAFT', title:'Cobalt Ink & Cardboard Memory',
+      filmIdx:5,
+      body:[
+        'When Leon Vasari’s films reached Japanese rental shelves in the early eighties, distributors replaced glossy stills with four-colour screenprints in ink, cobalt, vermilion, and cream.',
+        'In Noon in Ashes, the desert sky is never empty white: it carries the grain of recycled board. Turning the spine ninety degrees reveals a second frame before the tape even leaves its sleeve.'
+      ]
+    },
+    {
+      id:'light', tag:'ISSUE 03 · CINEMATOGRAPHY', title:'Waiting Out the Three-Day Storm',
+      filmIdx:8,
+      body:[
+        'Shot inside a decommissioned stone tower during February gales, Light in the Storm builds its entire rhythm around the rotating lamp beam — four seconds of brightness, nine seconds of slate sea.',
+        'Rather than cutting on dialogue, Vasari held static wide frames long enough for viewers to hear the wind drop inside the projector gate.'
+      ]
+    },
+    {
+      id:'watch', tag:'ISSUE 02 · ARCHITECTURE', title:'Corridors That Look Back',
+      filmIdx:6,
+      body:[
+        'The Observer treats concrete lobbies and elevator indicators as characters. Its night watchman spends forty-two minutes walking concentric hallways before realizing the floor numbers never repeat.',
+        'Every reflection was filmed directly on silvered glass without optical printing, lending the 1973 thriller an uncanny VHS softness.'
+      ]
+    },
+    {
+      id:'final', tag:'ISSUE 01 · EPILOGUE', title:'Behind the Red Door (1989)',
+      filmIdx:11,
+      body:[
+        'Vasari’s final theatrical work begins inside a closing cinema on its last night of business. An unlabelled reel guides the projectionist into rooms that belong to earlier movies in the archive.',
+        'Listen closely at minute 88: the distant harbour bell from The Long Tide rings once behind the curtain before the screen fades to paper.'
+      ]
+    }
+  ];
+
+  const sheetImgs = {};
+  Object.entries(SHEET).forEach(([k, [url]]) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.src = url;
+    sheetImgs[k] = im;
+  });
+
+  function applyCrop(el, key) {
+    const [sid, x, y, w, h] = CROP[key];
+    const [url, W, H] = SHEET[sid];
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = `${(W / w * 100).toFixed(3)}% ${(H / h * 100).toFixed(3)}%`;
+    el.style.backgroundPosition = `${(x / (W - w) * 100).toFixed(3)}% ${(y / (H - h) * 100).toFixed(3)}%`;
+  }
+
+  /* ===== UTILITIES & STATE ===== */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+  const N = FILMS.length; // 12
+  const TOTAL = N * 3;    // 36 virtual tapes
+
+  let s = 5 + N;          // current spring index (starts at Noon in Ashes)
+  let T = s;              // target index
+  let activeIdx = 5;
+  let dispYear = FILMS[5].year;
+  let dragging = false;
+  let dragStartX = 0, dragT0 = 0, dragMoved = false;
+  let wheelTimer = null;
+  let hoveredTape = -1;
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let cxSm = mx, cySm = my;
+  let tiltX = 0, tiltY = 0;
+  let openSheet = null; // 'detail' | 'films' | 'about' | 'journal' | 'menu' | 'screen' | null
+  let detailIdx = 5;
+  let inkStartTime = null;
+  let inkRaf = 0;
+
+  let watchlist = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem('vasari_wl_v1') || '[]');
+    if (Array.isArray(saved)) watchlist = new Set(saved);
+  } catch {}
+  function saveWl() {
+    try { localStorage.setItem('vasari_wl_v1', JSON.stringify([...watchlist])); } catch {}
+    document.getElementById('menuWlCnt').textContent = `(${watchlist.size})`;
+  }
+
+  const toastEl = document.getElementById('lvToast');
+  let toastT = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  /* ===== BUILD 36 TAPES ===== */
+  const stageEl = document.getElementById('stage');
+  const tapes = [];
+  for (let copy = 0; copy < 3; copy++) {
+    for (let i = 0; i < N; i++) {
+      const v = copy * N + i;
+      const f = FILMS[i];
+      const el = document.createElement('div');
+      el.className = 'tape';
+      el.dataset.v = v;
+      el.dataset.i = i;
+      const sp = document.createElement('div');
+      sp.className = 'face sp';
+      applyCrop(sp, `spine-${f.id}`);
+      const cv = document.createElement('div');
+      cv.className = 'face cv';
+      applyCrop(cv, `cover-${f.id}`);
+      el.appendChild(sp);
+      el.appendChild(cv);
+      stageEl.appendChild(el);
+      tapes.push({ el, sp, cv, v, i, lift: 0, rel: 0 });
+    }
+  }
+
+  /* ===== MEASURED GEOMETRY & ARC MATH ===== */
+  const probe = document.getElementById('probe');
+  let H = 400, ws = 68, d = 210, gap = 14, U = 520, XS = [];
+  const P = 1400;
+
+  function recomputeMetrics() {
+    H = probe.getBoundingClientRect().height || 400;
+    ws = H * 142 / 840;
+    d = H * 474 / 900;
+    gap = H * 0.035;
+    U = window.innerWidth < 768 ? H * 1.05 : H * 1.3;
+    const maxU = Math.ceil(3 * U);
+    XS = new Float32Array(Math.floor(maxU / 2) + 2);
+    let acc = 0;
+    for (let u = 0, idx = 0; idx < XS.length; u += 2, idx++) {
+      XS[idx] = acc;
+      acc += 2 / (1 + Math.pow(u / U, 1.6));
+    }
+    tapes.forEach((t) => {
+      t.sp.style.width = ws + 'px';
+      t.sp.style.left = (-ws / 2) + 'px';
+      t.sp.style.setProperty('--hd', (d / 2).toFixed(2) + 'px');
+      t.cv.style.width = d + 'px';
+      t.cv.style.left = (-d / 2) + 'px';
+      t.cv.style.setProperty('--hws', (ws / 2).toFixed(2) + 'px');
+    });
+  }
+  recomputeMetrics();
+  window.addEventListener('resize', recomputeMetrics);
+
+  function rel(v, cur) {
+    let r = ((v - cur) % TOTAL + TOTAL) % TOTAL;
+    if (r >= TOTAL / 2) r -= TOTAL;
+    return r;
+  }
+  function B(r) {
+    if (Math.abs(r) < 1) return (r + Math.sin(Math.PI * r) / Math.PI) / 2;
+    return r >= 0 ? 0.5 : -0.5;
+  }
+  function F(r) { return r * (ws + gap) + (d - ws + 1.4 * gap) * B(r); }
+  function scl(u) { return 1 / (1 + Math.pow(Math.abs(u) / U, 1.6)); }
+  function xsc(u) {
+    const a = Math.abs(u);
+    const idx = Math.min(XS.length - 1, Math.floor(a / 2));
+    return (u < 0 ? -1 : 1) * XS[idx];
+  }
+
+  /* ===== CAPTION MASK SLIDE SWAP ===== */
+  const capTitle = document.getElementById('capTitle');
+  const capSub = document.getElementById('capSub');
+  const capYear = document.getElementById('capYear');
+
+  function swapMask(el, text, dir, instant = false) {
+    const olds = [...el.querySelectorAll('.slot')];
+    const next = document.createElement('span');
+    next.className = 'slot';
+    next.textContent = text;
+    if (instant || reducedMotion || !olds.length) {
+      el.innerHTML = '';
+      el.appendChild(next);
+      return;
+    }
+    olds.forEach((o) => {
+      o.classList.add('abs');
+      const cur = getComputedStyle(o).transform;
+      o.animate(
+        [{ transform: cur === 'none' ? 'translateY(0%)' : cur }, { transform: `translateY(${-dir * 105}%)` }],
+        { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+      ).onfinish = () => o.remove();
+    });
+    el.appendChild(next);
+    next.animate(
+      [{ transform: `translateY(${dir * 105}%)` }, { transform: 'translateY(0%)' }],
+      { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+    );
+  }
+
+  function updateCaption(idx, dir, instant = false) {
+    const f = FILMS[idx];
+    swapMask(capTitle, f.title, dir, instant);
+    swapMask(capSub, `${f.romaji} / ${f.kanji}`, dir, instant);
+    swapMask(capYear, `${f.year} — ${f.genre.toUpperCase()}`, dir, instant);
+  }
+  updateCaption(activeIdx, 1, true);
+
+  /* ===== TIMELINE RULER (1955–1990) ===== */
+  const timeline = document.getElementById('timeline');
+  const tlDot = document.getElementById('tlDot');
+  const tlHit = document.getElementById('tlHit');
+  for (let yr = 1955; yr <= 1990; yr++) {
+    const pct = (yr - 1955) / 35 * 100;
+    const isMaj = yr % 5 === 0;
+    const tk = document.createElement('div');
+    tk.className = 'tick ' + (isMaj ? 'maj' : 'min');
+    tk.style.left = pct + '%';
+    timeline.appendChild(tk);
+    if (isMaj) {
+      const lb = document.createElement('span');
+      const odd = (yr - 1955) % 10 !== 0;
+      lb.className = 'yr-lbl' + (yr === 1955 ? ' first' : yr === 1990 ? ' last' : '') + (odd ? ' odd' : '');
+      lb.style.left = pct + '%';
+      lb.textContent = yr;
+      timeline.appendChild(lb);
+    }
+  }
+
+  function jumpToYear(yr) {
+    let best = 0, bestDiff = Infinity;
+    FILMS.forEach((f, i) => {
+      const df = Math.abs(f.year - yr);
+      if (df < bestDiff) { bestDiff = df; best = i; }
+    });
+    const curMod = ((Math.round(T) % N) + N) % N;
+    let delta = best - curMod;
+    if (delta > N / 2) delta -= N;
+    if (delta < -N / 2) delta += N;
+    T = Math.round(T) + delta;
+  }
+  tlHit.addEventListener('click', (e) => {
+    const r = timeline.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    jumpToYear(1955 + frac * 35);
+  });
+
+  /* ===== DETAIL SHEET + 7-CIRCLE INK BLOT ===== */
+  const detailEl = document.getElementById('detail');
+  const detImg = document.getElementById('detImg');
+  const inkCircles = [...detailEl.querySelectorAll('#inkM circle')];
+  let activeCoverEl = null;
+
+  function fillDetail(idx) {
+    detailIdx = idx;
+    const f = FILMS[idx];
+    document.getElementById('detSub').textContent = `${f.romaji} / ${f.kanji}`;
+    document.getElementById('detTitle').textContent = f.title;
+    document.getElementById('detMeta').textContent = `${f.year} / ${f.genre.toUpperCase()} / ${f.min} MIN`;
+    document.getElementById('detSyn').textContent = f.synopsis;
+
+    const saveBtn = document.getElementById('detSave');
+    const saved = watchlist.has(f.id);
+    saveBtn.textContent = saved ? '✓ SAVED IN WATCHLIST' : '+ WATCHLIST';
+    saveBtn.classList.toggle('saved', saved);
+
+    const [sid, x, y, w, h] = CROP[`cover-${f.id}`];
+    const [url, W, Hsh] = SHEET[sid];
+    detImg.setAttribute('href', url);
+    detImg.setAttribute('x', (-x * 474 / w).toFixed(2));
+    detImg.setAttribute('y', (-y * 900 / h).toFixed(2));
+    detImg.setAttribute('width', (W * 474 / w).toFixed(2));
+    detImg.setAttribute('height', (Hsh * 900 / h).toFixed(2));
+  }
+
+  function coverInsetFromActive() {
+    const centerTape = tapes.reduce((best, t) => Math.abs(rel(t.v, s)) < Math.abs(rel(best.v, s)) ? t : best, tapes[0]);
+    activeCoverEl = centerTape.cv;
+    const r = centerTape.cv.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    return `inset(${Math.max(0, r.top).toFixed(1)}px ${Math.max(0, vw - r.right).toFixed(1)}px ${Math.max(0, vh - r.bottom).toFixed(1)}px ${Math.max(0, r.left).toFixed(1)}px round 3px)`;
+  }
+
+  function runInkReveal(instant = false) {
+    cancelAnimationFrame(inkRaf);
+    if (instant || reducedMotion) {
+      inkCircles.forEach((c) => c.setAttribute('r', '720'));
+      return;
+    }
+    inkCircles.forEach((c) => c.setAttribute('r', '0'));
+    inkStartTime = performance.now() + 520;
+    const tick = (now) => {
+      let done = true;
+      inkCircles.forEach((c) => {
+        const dly = Number(c.dataset.d);
+        const t = (now - inkStartTime - dly) / 1250;
+        if (t <= 0) { c.setAttribute('r', '0'); done = false; }
+        else if (t < 1) {
+          const e = 1 - Math.pow(1 - t, 3);
+          c.setAttribute('r', (e * 720).toFixed(1));
+          done = false;
+        } else {
+          c.setAttribute('r', '720');
+        }
+      });
+      if (!done && openSheet === 'detail') inkRaf = requestAnimationFrame(tick);
+    };
+    inkRaf = requestAnimationFrame(tick);
+  }
+
+  function openDetail(idx = activeIdx) {
+    closeAllSheets(true);
+    T = Math.round(T);
+    s = T;
+    activeIdx = ((idx % N) + N) % N;
+    fillDetail(activeIdx);
+    renderTapesOnce();
+    const startClip = coverInsetFromActive();
+    openSheet = 'detail';
+    detailEl.classList.add('open');
+
+    const dur = reducedMotion ? 1 : 1050;
+    detailEl.getAnimations().forEach((a) => a.cancel());
+    detailEl.animate(
+      [{ clipPath: startClip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }],
+      { duration: dur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }
+    );
+
+    detailEl.querySelectorAll('.dmask .di').forEach((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        [{ transform: 'translateY(110%)' }, { transform: 'translateY(0%)' }],
+        { duration: reducedMotion ? 1 : 900, delay: reducedMotion ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
+      );
+    });
+    runInkReveal(false);
+  }
+
+  function closeDetail() {
+    if (openSheet !== 'detail') return;
+    cancelAnimationFrame(inkRaf);
+    const endClip = coverInsetFromActive();
+    const dur = reducedMotion ? 1 : 850;
+    detailEl.getAnimations().forEach((a) => a.cancel());
+    detailEl.animate(
+      [{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: endClip }],
+      { duration: dur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }
+    ).onfinish = () => {
+      detailEl.classList.remove('open');
+      detailEl.getAnimations().forEach((a) => a.cancel());
+      if (openSheet === 'detail') openSheet = null;
+    };
+  }
+
+  function stepDetail(dir) {
+    const next = (detailIdx + dir + N) % N;
+    T = Math.round(T) + dir;
+    s = T;
+    activeIdx = next;
+    updateCaption(next, dir, true);
+    fillDetail(next);
+    runInkReveal(false);
+  }
+
+  document.getElementById('detClose').addEventListener('click', closeDetail);
+  document.getElementById('detPrev').addEventListener('click', () => stepDetail(-1));
+  document.getElementById('detNext').addEventListener('click', () => stepDetail(1));
+  document.getElementById('detSave').addEventListener('click', () => {
+    const f = FILMS[detailIdx];
+    if (watchlist.has(f.id)) { watchlist.delete(f.id); toast(`Removed ${f.title}`); }
+    else { watchlist.add(f.id); toast(`Saved ${f.title} to Watchlist`); }
+    saveWl(); fillDetail(detailIdx);
+  });
+
+  /* ===== PAPER MONOGRAPH SHEETS ===== */
+  const sheetIds = { films:'sheetFilms', about:'sheetAbout', journal:'sheetJournal', menu:'sheetMenu' };
+  function closeAllSheets(silent = false) {
+    Object.values(sheetIds).forEach((id) => {
+      const el = document.getElementById(id);
+      el.classList.remove('open');
+      el.getAnimations().forEach((a) => a.cancel());
+    });
+    if (!silent) {
+      detailEl.classList.remove('open');
+      document.getElementById('screenRoom').classList.remove('open');
+      stopScreening();
+      openSheet = null;
+    }
+    document.querySelectorAll('.nav-it').forEach((b) => b.classList.remove('on'));
+  }
+
+  function openPaperSheet(name) {
+    closeAllSheets(false);
+    openSheet = name;
+    document.querySelectorAll(`.nav-it[data-sheet="${name}"]`).forEach((b) => b.classList.add('on'));
+    const el = document.getElementById(sheetIds[name]);
+    el.classList.add('open');
+    el.scrollTop = 0;
+    el.animate(
+      [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }],
+      { duration: reducedMotion ? 1 : 650, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }
+    );
+    if (name === 'films') renderFilmsCatalogue();
+    if (name === 'journal') renderJournal();
+  }
+
+  document.querySelectorAll('[data-sheet]').forEach((b) => b.addEventListener('click', () => openPaperSheet(b.dataset.sheet)));
+  document.getElementById('burger').addEventListener('click', () => openPaperSheet('menu'));
+  document.getElementById('brandHome').addEventListener('click', (e) => { e.preventDefault(); closeAllSheets(); });
+  document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', () => closeAllSheets()));
+
+  /* ===== FILMS CATALOGUE ===== */
+  let fGenre = 'ALL', fDecade = 'ALL', fQuery = '', fOnlyWl = false;
+  function renderFilmsCatalogue() {
+    const genres = ['ALL', 'DRAMA', 'THRILLER', 'MYSTERY', 'WESTERN', 'ROMANCE', 'COMEDY'];
+    const decades = ['ALL', '1950s', '1960s', '1970s', '1980s'];
+    document.getElementById('catTools').innerHTML =
+      genres.map((g) => `<button type="button" class="f-pill ${fGenre === g && !fOnlyWl ? 'on' : ''}" data-fg="${g}">${g}</button>`).join('') +
+      decades.slice(1).map((dc) => `<button type="button" class="f-pill ${fDecade === dc ? 'on' : ''}" data-fd="${dc}">${dc}</button>`).join('') +
+      `<button type="button" class="f-pill ${fOnlyWl ? 'on' : ''}" id="wlToggleBtn">WATCHLIST (${watchlist.size})</button>` +
+      `<input class="f-inp" id="fSearch" placeholder="Search title or kanji..." value="${fQuery}">`;
+
+    const list = FILMS.map((f, idx) => ({ f, idx })).filter(({ f }) => {
+      if (fOnlyWl && !watchlist.has(f.id)) return false;
+      if (fGenre !== 'ALL' && f.genre.toUpperCase() !== fGenre) return false;
+      if (fDecade !== 'ALL' && `${Math.floor(f.year / 10) * 10}s` !== fDecade) return false;
+      if (fQuery && !(f.title + ' ' + f.romaji + ' ' + f.kanji + ' ' + f.year).toLowerCase().includes(fQuery.toLowerCase())) return false;
+      return true;
+    });
+
+    const grid = document.getElementById('filmsGrid');
+    grid.innerHTML = list.map(({ f, idx }) => `
+      <article class="fc">
+        <div class="fc-pic" data-fc-pic="${f.id}">
+          <button type="button" class="fc-save ${watchlist.has(f.id) ? 'on' : ''}" data-wl="${f.id}">${watchlist.has(f.id) ? 'SAVED' : '+ SAVE'}</button>
+        </div>
+        <div class="fc-sub">${f.romaji} / ${f.kanji}</div>
+        <div class="fc-title">${f.title}</div>
+        <div class="fc-meta">${f.year} — ${f.genre} · ${f.min} MIN</div>
+        <div class="fc-acts">
+          <button type="button" data-glide="${idx}">Shelf</button>
+          <button type="button" data-dossier="${idx}">Dossier</button>
+          <button type="button" class="pri" data-watch="${idx}">Watch ▶</button>
+        </div>
+      </article>`).join('') || `<p class="serif" style="font-size:18px;color:var(--muted)">No films match this filter.</p>`;
+
+    grid.querySelectorAll('[data-fc-pic]').forEach((el) => applyCrop(el, `cover-${el.dataset.fcPic}`));
+    document.querySelectorAll('[data-fg]').forEach((b) => b.addEventListener('click', () => { fGenre = b.dataset.fg; fOnlyWl = false; renderFilmsCatalogue(); }));
+    document.querySelectorAll('[data-fd]').forEach((b) => b.addEventListener('click', () => { fDecade = fDecade === b.dataset.fd ? 'ALL' : b.dataset.fd; renderFilmsCatalogue(); }));
+    document.getElementById('wlToggleBtn').addEventListener('click', () => { fOnlyWl = !fOnlyWl; renderFilmsCatalogue(); });
+    document.getElementById('fSearch').addEventListener('input', (e) => { fQuery = e.target.value; renderFilmsCatalogue(); });
+    grid.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = b.dataset.wl;
+      if (watchlist.has(id)) watchlist.delete(id); else watchlist.add(id);
+      saveWl(); renderFilmsCatalogue();
+    }));
+    grid.querySelectorAll('[data-glide]').forEach((b) => b.addEventListener('click', () => {
+      const target = Number(b.dataset.glide);
+      closeAllSheets();
+      const curMod = ((Math.round(T) % N) + N) % N;
+      let delta = target - curMod;
+      if (delta > N / 2) delta -= N;
+      if (delta < -N / 2) delta += N;
+      T = Math.round(T) + delta;
+    }));
+    grid.querySelectorAll('[data-dossier]').forEach((b) => b.addEventListener('click', () => openDetail(Number(b.dataset.dossier))));
+    grid.querySelectorAll('[data-watch]').forEach((b) => b.addEventListener('click', () => openScreening(Number(b.dataset.watch))));
+  }
+
+  /* ===== ABOUT TABLE & BOX FORM ===== */
+  document.getElementById('aboutTable').innerHTML = `
+    <thead><tr><th>Year</th><th>Title</th><th>Kanji</th><th>Genre</th><th>Runtime</th><th>Action</th></tr></thead>
+    <tbody>${FILMS.map((f, i) => `<tr><td>${f.year}</td><td><b>${f.title}</b></td><td>${f.kanji}</td><td>${f.genre}</td><td>${f.min} min</td><td><button type="button" class="lbl" style="color:var(--cobalt)" data-ab-open="${i}">OPEN →</button></td></tr>`).join('')}</tbody>`;
+  document.querySelectorAll('[data-ab-open]').forEach((b) => b.addEventListener('click', () => openDetail(Number(b.dataset.abOpen))));
+  document.getElementById('boxForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = 'LV-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('boxConfirm').textContent = `Vault Allocation Confirmed · Ref #${id} (Demo)`;
+    toast(`Reserved #${id}`);
+    e.target.reset();
+  });
+
+  /* ===== JOURNAL ===== */
+  let jrIdx = 0;
+  function renderJournal() {
+    document.getElementById('jrList').innerHTML = ESSAYS.map((es, i) =>
+      `<button type="button" class="jr-item ${jrIdx === i ? 'on' : ''}" data-jr="${i}"><small>${es.tag}</small><b>${es.title}</b></button>`
+    ).join('');
+    const es = ESSAYS[jrIdx];
+    const f = FILMS[es.filmIdx];
+    document.getElementById('jrArticle').innerHTML = `
+      <div class="lbl" style="color:var(--cobalt)">${es.tag}</div>
+      <h2>${es.title}</h2>
+      ${es.body.map((p) => `<p>${p}</p>`).join('')}
+      <button type="button" class="cobalt-btn" id="jrJumpFilm">Open ${f.title} (${f.year}) →</button>`;
+    document.querySelectorAll('[data-jr]').forEach((b) => b.addEventListener('click', () => { jrIdx = Number(b.dataset.jr); renderJournal(); }));
+    document.getElementById('jrJumpFilm').addEventListener('click', () => openDetail(es.filmIdx));
+  }
+
+  /* ===== MENU INDEX ===== */
+  document.getElementById('menuFilms').innerHTML = FILMS.map((f, i) =>
+    `<button type="button" data-mf="${i}"><span>${f.title}</span><span style="opacity:.65">${f.year}</span></button>`
+  ).join('');
+  document.querySelectorAll('[data-mf]').forEach((b) => b.addEventListener('click', () => openDetail(Number(b.dataset.mf))));
+  document.querySelectorAll('[data-mnav]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.mnav;
+    if (k === 'archive') closeAllSheets();
+    else if (k === 'watchlist') { fOnlyWl = true; openPaperSheet('films'); }
+    else openPaperSheet(k);
+  }));
+
+  /* ===== SCREENING ROOM (CANVAS 24FPS + OPTIONAL AUDIO) ===== */
+  const srEl = document.getElementById('screenRoom');
+  const projCv = document.getElementById('projCv');
+  const pCtx = projCv.getContext('2d');
+  const srBar = document.getElementById('srBar');
+  const srTime = document.getElementById('srTime');
+  const projSub = document.getElementById('projSub');
+  const projWrap = document.getElementById('projWrap');
+  let srPlaying = false, srSec = 0, srDur = 48, srFilm = FILMS[5], srRaf = 0, srLast = 0;
+  let srSubMode = 'EN', srAsp = 1, srAudioOn = false, audioCtx = null, audioNode = null;
+  const aspects = ['1.37 / 1', '16 / 9', '2.35 / 1'];
+  const aspLabels = ['1.37:1', '1.85:1', '2.35:1'];
+
+  function openScreening(idx = activeIdx) {
+    closeAllSheets(true);
+    detailEl.classList.remove('open');
+    cancelAnimationFrame(inkRaf);
+    openSheet = 'screen';
+    srFilm = FILMS[idx];
+    srSec = 0; srPlaying = true; srLast = performance.now();
+    document.getElementById('srSub').textContent = `${srFilm.romaji} / ${srFilm.kanji} · ${srFilm.year}`;
+    document.getElementById('srTitle').textContent = srFilm.title;
+    document.getElementById('srPlayBtn').textContent = 'PAUSE';
+    srEl.classList.add('open');
+    srRaf = requestAnimationFrame(renderProjection);
+  }
+  function stopScreening() {
+    srPlaying = false;
+    cancelAnimationFrame(srRaf);
+    if (audioNode) { try { audioNode.stop(); } catch {} audioNode = null; }
+    srAudioOn = false;
+    document.getElementById('srSndBtn').textContent = 'AUDIO: OFF';
+  }
+  function renderProjection(now) {
+    if (openSheet !== 'screen') return;
+    const dt = Math.min(0.05, (now - srLast) / 1000);
+    srLast = now;
+    if (srPlaying) {
+      srSec += dt;
+      if (srSec >= srDur) srSec = 0;
+    }
+    const W = projCv.width, Hc = projCv.height;
+    const g = pCtx.createLinearGradient(0, 0, W, Hc);
+    g.addColorStop(0, '#0a0b10');
+    g.addColorStop(0.5, srFilm.color);
+    g.addColorStop(1, '#09090b');
+    pCtx.fillStyle = g;
+    pCtx.fillRect(0, 0, W, Hc);
+
+    // Draw softly drifted film cover crop inside projection frame
+    const [sid, x, y, w, h] = CROP[`cover-${srFilm.id}`];
+    const im = sheetImgs[sid];
+    if (im && im.complete && im.naturalWidth) {
+      const drift = Math.sin(srSec * 0.28) * 18;
+      pCtx.save();
+      pCtx.globalAlpha = 0.34;
+      pCtx.drawImage(im, x, y, w, h, W * 0.34 + drift, -20, W * 0.32, Hc + 40);
+      pCtx.restore();
+    }
+
+    // Subtle 16mm grain bands & scanlines
+    pCtx.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let i = 0; i < Hc; i += 4) pCtx.fillRect(0, i + ((Math.floor(srSec * 24) % 4)), W, 1);
+
+    // Title card / Reel plate
+    pCtx.fillStyle = 'rgba(243,240,234,0.92)';
+    pCtx.textAlign = 'center';
+    pCtx.font = '600 13px "Inter Tight", sans-serif';
+    pCtx.fillText(`REEL ${Math.floor(srSec / 12) + 1} / 4  ·  ${srFilm.year}  ·  ${srFilm.genre.toUpperCase()}`, W / 2, Hc * 0.41);
+    pCtx.font = 'italic 400 54px "Newsreader", Georgia, serif';
+    pCtx.fillText(srFilm.title, W / 2, Hc * 0.51);
+    pCtx.font = '500 16px "Noto Sans JP", sans-serif';
+    pCtx.fillText(srFilm.kanji, W / 2, Hc * 0.58);
+
+    // Subtitles
+    if (srSubMode === 'OFF') projSub.textContent = '';
+    else if (srSubMode === 'JP') projSub.textContent = `監督作品：レオン・ヴァサリ — ${srFilm.kanji}`;
+    else projSub.textContent = srFilm.synopsis.split(',')[0].replace(/\.+$/, '') + '.';
+
+    srBar.style.width = (srSec / srDur * 100).toFixed(2) + '%';
+    const fmt = (v) => `00:${String(Math.floor(v)).padStart(2, '0')}`;
+    srTime.textContent = `${fmt(srSec)} / 00:${srDur}`;
+    srRaf = requestAnimationFrame(renderProjection);
+  }
+
+  document.getElementById('detWatch').addEventListener('click', () => openScreening(detailIdx));
+  document.getElementById('playRing').addEventListener('click', () => openScreening(activeIdx));
+  document.getElementById('srClose').addEventListener('click', () => closeAllSheets());
+  document.getElementById('srPlayBtn').addEventListener('click', (e) => {
+    srPlaying = !srPlaying; e.currentTarget.textContent = srPlaying ? 'PAUSE' : 'PLAY';
+  });
+  document.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => { srSec = Number(b.dataset.ch); }));
+  document.getElementById('srScrub').addEventListener('click', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    srSec = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * srDur;
+  });
+  document.getElementById('srSubBtn').addEventListener('click', (e) => {
+    srSubMode = srSubMode === 'EN' ? 'JP' : srSubMode === 'JP' ? 'OFF' : 'EN';
+    e.currentTarget.textContent = `SUB: ${srSubMode === 'JP' ? '日本語' : srSubMode}`;
+  });
+  document.getElementById('srAspBtn').addEventListener('click', (e) => {
+    srAsp = (srAsp + 1) % aspects.length;
+    projWrap.style.aspectRatio = aspects[srAsp];
+    e.currentTarget.textContent = aspLabels[srAsp];
+  });
+  document.getElementById('srSndBtn').addEventListener('click', (e) => {
+    srAudioOn = !srAudioOn;
+    e.currentTarget.textContent = srAudioOn ? 'AUDIO: ON' : 'AUDIO: OFF';
+    if (srAudioOn) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 110;
+        g.gain.value = 0.03;
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); audioNode = osc;
+      } catch {}
+    } else if (audioNode) {
+      try { audioNode.stop(); } catch {} audioNode = null;
+    }
+  });
+
+  /* ===== INPUTS ===== */
+  const shelf = document.getElementById('shelf');
+  document.getElementById('prevArr').addEventListener('click', () => { T = Math.round(T) - 1; });
+  document.getElementById('nextArr').addEventListener('click', () => { T = Math.round(T) + 1; });
+  document.getElementById('shareFb').addEventListener('click', () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('Archive link copied for Facebook'); });
+  document.getElementById('shareTw').addEventListener('click', () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('Archive link copied for X / Twitter'); });
+
+  window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive:true });
+
+  shelf.addEventListener('pointerdown', (e) => {
+    if (openSheet) return;
+    dragging = true; dragMoved = false; dragStartX = e.clientX; dragT0 = T;
+    shelf.setPointerCapture?.(e.pointerId);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 5) dragMoved = true;
+    if (dragMoved) T = dragT0 - dx / (ws + gap);
+  });
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (dragMoved) T = Math.round(T);
+  });
+
+  shelf.addEventListener('click', (e) => {
+    if (openSheet || dragMoved) { dragMoved = false; return; }
+    const tp = e.target.closest('.tape');
+    if (!tp) return;
+    const v = Number(tp.dataset.v);
+    const r = rel(v, s);
+    if (Math.abs(r) < 0.45) openDetail(((v % N) + N) % N);
+    else T = Math.round(T + r);
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (openSheet) return;
+    const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    T += (dl / (ws + gap)) * 0.5;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { T = Math.round(T); }, 160);
+  }, { passive:true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (openSheet === 'detail') closeDetail();
+      else if (openSheet) closeAllSheets();
+    } else if (openSheet === 'detail') {
+      if (e.key === 'ArrowRight') stepDetail(1);
+      else if (e.key === 'ArrowLeft') stepDetail(-1);
+    } else if (!openSheet) {
+      if (e.key === 'ArrowRight') T = Math.round(T) + 1;
+      else if (e.key === 'ArrowLeft') T = Math.round(T) - 1;
+      else if (e.key === 'Enter') openDetail(activeIdx);
+    }
+  });
+
+  /* ===== MAIN rAF LOOP ===== */
+  const curEl = document.getElementById('cur');
+  const playRing = document.getElementById('playRing');
+  let lastNow = performance.now();
+
+  function renderTapesOnce() {
+    const W = window.innerWidth, Hw = window.innerHeight;
+    const cyPx = Hw * (W < 768 ? 0.43 : 0.41);
+    const shelfSettled = Math.abs(T - s) < 0.3 && !openSheet;
+    const onCover = shelfSettled && Math.abs(mx - W / 2) < 0.55 * d && Math.abs(my - cyPx) < 0.55 * H;
+
+    tapes.forEach((t) => {
+      const r = rel(t.v, s);
+      t.rel = r;
+      const u = F(r);
+      if (Math.abs(u) > U * 1.95) {
+        t.el.style.display = 'none';
+        return;
+      }
+      t.el.style.display = 'block';
+      const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
+      const sc = scl(u);
+      const k = 1 / sc;
+      const z = P * (1 - k) + o * H * 0.1;
+      const x = xsc(u) * k;
+      const y = (H * 0.5 * (1 - sc) * 0.42 + o * H * 0.012 - t.lift * H * 0.05) * k;
+      const ry = (u < 0 ? -1 : 1) * Math.min(1, Math.abs(u) / U) * 26 * (1 - o) - 90 * o + tiltY * o;
+      const rx = tiltX * o;
+      t.el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      t.el.style.zIndex = Math.round(3000 + z);
+      t.sp.style.setProperty('--shade', Math.min(0.6, o * 0.55 + (1 - sc) * 0.32).toFixed(3));
+      t.cv.style.setProperty('--shade', ((1 - o) * 0.82).toFixed(3));
+    });
+
+    // Play ring lower-left of cover
+    playRing.style.left = (W / 2 - d / 2 - 6) + 'px';
+    playRing.style.top = (cyPx + 0.36 * H) + 'px';
+    const psc = openSheet ? 0 : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
+    playRing.style.transform = `scale(${psc.toFixed(3)})`;
+
+    // Cursor states
+    curEl.classList.toggle('open', onCover);
+    curEl.classList.toggle('spine', !onCover && hoveredTape >= 0 && !openSheet);
+    const elUnder = document.elementFromPoint(mx, my);
+    curEl.classList.toggle('btn', !onCover && Boolean(elUnder && elUnder.closest('button,a,#tlHit')));
+  }
+
+  shelf.addEventListener('pointermove', (e) => {
+    const tp = e.target.closest('.tape');
+    hoveredTape = tp ? Number(tp.dataset.v) : -1;
+  });
+  shelf.addEventListener('pointerleave', () => { hoveredTape = -1; });
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+
+    if (reducedMotion) s = T;
+    else s += (T - s) * (1 - Math.exp(-(dragging ? 18 : 5.2) * dt));
+
+    if (Math.abs(s) > 48) {
+      const shift = Math.round(s / TOTAL) * TOTAL;
+      s -= shift; T -= shift;
+    }
+
+    const newAct = ((Math.round(s) % N) + N) % N;
+    if (newAct !== activeIdx) {
+      const dir = T >= s ? 1 : -1;
+      activeIdx = newAct;
+      updateCaption(activeIdx, dir, false);
+    }
+
+    // Hover lifts
+    tapes.forEach((t) => {
+      const want = (!openSheet && hoveredTape === t.v && Math.abs(t.rel) > 0.5) ? 1 : 0;
+      if (reducedMotion) t.lift = want;
+      else t.lift += (want - t.lift) * (1 - Math.exp(-12 * dt));
+    });
+
+    // Cover tilt
+    const W = window.innerWidth, Hw = window.innerHeight;
+    const cyPx = Hw * (W < 768 ? 0.43 : 0.41);
+    const onCover = !openSheet && Math.abs(T - s) < 0.3 && Math.abs(mx - W / 2) < 0.55 * d && Math.abs(my - cyPx) < 0.55 * H;
+    const wantTY = onCover ? ((mx - W / 2) / (0.55 * d)) * 8 : ((mx - W / 2) / Math.max(1, W)) * 4;
+    const wantTX = onCover ? -((my - cyPx) / (H / 2)) * 5 : 0;
+    const te = 1 - Math.exp(-7 * dt);
+    tiltY += (wantTY - tiltY) * te;
+    tiltX += (wantTX - tiltX) * te;
+
+    // Timeline dot interpolation
+    const fl = Math.floor(s);
+    const fr = s - fl;
+    const y0 = FILMS[((fl % N) + N) % N].year;
+    const y1 = FILMS[(((fl + 1) % N) + N) % N].year;
+    const wantY = (y0 === 1989 && y1 === 1958) ? (fr < 0.5 ? y0 : y1) : y0 + (y1 - y0) * fr;
+    if (Math.abs(wantY - dispYear) > 6 || reducedMotion) dispYear = wantY;
+    else dispYear += (wantY - dispYear) * (1 - Math.exp(-14 * dt));
+    tlDot.style.left = (((dispYear - 1955) / 35) * 100).toFixed(3) + '%';
+    tlHit.setAttribute('aria-valuenow', Math.round(dispYear));
+
+    // Cursor smoothing
+    const ce = 1 - Math.exp(-16 * dt);
+    cxSm += (mx - cxSm) * ce;
+    cySm += (my - cySm) * ce;
+    curEl.style.transform = `translate3d(${cxSm.toFixed(1)}px,${cySm.toFixed(1)}px,0)`;
+
+    renderTapesOnce();
+    requestAnimationFrame(frame);
+  }
+
+  saveWl();
+  renderTapesOnce();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
